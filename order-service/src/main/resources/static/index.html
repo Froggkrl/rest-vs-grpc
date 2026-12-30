@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocol Lab — REST и gRPC</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#171c32;--muted:#697289;--purple:#6845ef;--green:#00a788;--edge:#e3e6ee}
+body{margin:0;background:#f6f7fb;color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:white;border-bottom:1px solid var(--edge)}
+.wrap{width:min(1160px,92%);margin:auto}
+header .wrap,nav,.row,button,.brand,.status,.actions,.label,.barlabel,.heading{display:flex;align-items:center}
+header .wrap{height:74px;gap:6%}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.8px;gap:10px;white-space:nowrap}
+.logo{background:var(--purple);width:35px;height:35px;border-radius:11px;display:grid;place-items:center;color:white}
+nav{height:100%;gap:30px}
+button,select,input{font:inherit;color:inherit;border:1px solid var(--edge);background:white;border-radius:10px;padding:0 16px;height:44px}
+button,select{cursor:pointer}
+button{gap:9px;justify-content:center;font-weight:600;transition:.16s}
+button:hover{filter:brightness(.94)}
+button:disabled{opacity:.65;cursor:wait}
+nav button{height:100%;border:0;border-bottom:3px solid transparent;padding:3px 1px 0;border-radius:0;color:var(--muted);font-weight:500}
+nav button.active{border-color:var(--purple);color:var(--purple);font-weight:650}
+.status{margin-left:auto;font-size:13px;color:var(--muted);gap:10px}
+.status:before,.dot{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor}
+.status:before{background:#a2aab9}
+.status.online:before{background:#0db88b;box-shadow:0 0 0 4px #def8ef}
+main.wrap{padding:38px 0 64px}
+.heading,.row,.barlabel{justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3vw,34px);letter-spacing:-1.25px}
+h2{font-size:18px;letter-spacing:-.45px}
+p{color:var(--muted);line-height:1.55;margin-top:7px}
+.actions{gap:12px;flex-wrap:wrap}
+.primary{background:var(--purple);color:white;border:0;padding:0 20px;box-shadow:0 3px 6px #643dea22}
+select{appearance:none;padding-right:38px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23404a60' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 13px center;font-weight:500}
+.hero{margin-top:27px;background:radial-gradient(ellipse at 92% 120%,#11434a,transparent 52%),radial-gradient(ellipse at 60% -30%,#352369,transparent 62%),#12152d;color:white;border-radius:20px;position:relative;overflow:hidden;padding:28px 34px;min-height:218px;display:flex;flex-direction:column;justify-content:center;isolation:isolate}
+.hero svg{position:absolute;right:0;top:0;width:67%;height:100%;z-index:-1}
+.eyebrow{font-size:11px;font-weight:650;letter-spacing:1.6px;color:#c3c6de;display:flex;gap:9px;align-items:center}
+.hero strong{font-size:62px;letter-spacing:-3px;margin:9px 0 3px;line-height:1.1}
+.hero p{color:#e1e3f3;font-size:16px}
+.hero b{color:#5ce8ca}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:20px 0}
+.card{background:white;border:1px solid var(--edge);box-shadow:0 2px 4px #19203e04;border-radius:16px;padding:23px}
+.label{gap:10px;font-weight:650;font-size:16px;letter-spacing:-.3px}
+.icon{display:grid;place-items:center;color:var(--purple);background:#f1eeff;border-radius:10px;width:34px;height:34px}
+.barlabel{margin:20px 0 8px;font-size:13px;font-weight:550}
+.barlabel b{font-size:16px;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.dot{margin-right:8px}
+.track{background:#eff1f6;border-radius:8px;height:9px;overflow:hidden}
+.fill{height:100%;border-radius:8px;width:0;transition:width .5s ease}
+small{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:18px}
+.history{padding:0;overflow:hidden}
+.history .row{padding:20px 24px}
+.scroll{overflow:auto}
+table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:15px 24px;border-top:1px solid #edf0f5;font-size:13px}
+th{background:#fafbfe;color:var(--muted);font-weight:500}
+.tag{color:#00816a;background:#e4faf3;border-radius:7px;padding:5px 9px;font-weight:600}
+.link{border:none;color:var(--purple);height:auto;padding:3px;font-size:13px}
+[hidden]{display:none!important}
+#notice{color:#ab302c;background:#ffedeb;padding:16px;border-radius:10px;margin-top:20px}
+form.card{margin-top:24px;display:flex;align-items:end;gap:16px;flex-wrap:wrap}
+label{color:var(--muted);font-weight:500}
+label>*{display:block;margin-top:8px;color:var(--ink);max-width:100%}
+input{width:130px}
+#result{margin-top:20px;overflow-wrap:anywhere;line-height:1.8}
+#products .card{padding:26px}
+#products h2{margin:16px 0}
+@media(max-width:900px){.heading{align-items:flex-start;flex-direction:column}.grid{gap:10px}.card:not(.history){padding:17px}.label{font-size:14px}nav{gap:16px}.actions{margin-top:6px}}
+@media(max-width:740px){header .wrap{height:auto;flex-wrap:wrap;padding-top:14px}nav{order:3;width:100%;height:52px;justify-content:space-around}.grid{grid-template-columns:1fr}.hero{padding:22px;min-height:192px}.hero svg{opacity:.55;width:76%;right:-24%}.hero strong{font-size:48px}.hero p{font-size:14px;max-width:220px}main.wrap{padding-top:24px}.actions{gap:7px}.actions>*{font-size:13px;padding-left:11px}.primary{padding-right:12px}.status{font-size:11px}.brand{font-size:18px}.history .row{padding:18px 14px}h2{font-size:16px}.link{font-size:12px}}
+</style>
+<header><div class="wrap">
+<div class="brand"><span class="logo"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round"><path d="M4 16L8 9M9 19L17 5M18 15L20 11"/></svg></span>Protocol Lab</div>
+<nav><button class="active">Сравнение</button><button>Каталог</button><button>Заказы</button></nav>
+<div class="status" id="status">Подключение…</div>
+</div></header>
+<main class="wrap">
+<div id="notice" role="alert" hidden></div>
+<section>
+<div class="heading"><div><h1>REST vs gRPC</h1><p>Сравнение протоколов на запросах к складу</p></div>
+<div class="actions"><select id="count" aria-label="Запросов на протокол"><option value="100">100 запросов</option><option value="500">500 запросов</option><option value="1000" selected>1 000 запросов</option><option value="5000">5 000 запросов</option><option value="10000">10 000 запросов</option></select>
+<button class="primary" id="run"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z"/></svg><span>Запустить тест</span></button></div></div>
+<div class="hero" aria-live="polite">
+<svg id="waves" viewBox="0 0 720 220" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="eyebrow" id="summary">РЕЗУЛЬТАТ ТЕСТА</div><strong id="ratio">…</strong><p id="winner">Подготовка замера</p>
+</div>
+<div class="grid" id="metrics"></div>
+<div class="card history"><div class="row"><h2>История замеров</h2><button class="link" id="export">↓ Скачать CSV</button></div>
+<div class="scroll"><table><thead><tr><th>Время</th><th>Запросов на протокол</th><th><i class="dot" style="color:var(--purple)"></i>REST, среднее</th><th><i class="dot" style="color:var(--green)"></i>gRPC, среднее</th><th>Быстрее</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+<small>Сначала REST, затем gRPC. По 20 запросов прогрева перед каждым замером. Проверяется 1 единица p1. История хранится в этом браузере.</small>
+</section>
+<section hidden><div class="heading"><div><h1>Каталог склада</h1><p>REST возвращает список, gRPC передаёт товары по одному. Сервис заказов собирает их в общий список.</p></div><div class="actions"><select id="transport" aria-label="Протокол каталога"><option>REST</option><option>gRPC</option></select><button id="refresh" class="primary">Обновить</button></div></div><div class="grid" id="products"></div></section>
+<section hidden><h1>Проверка заказа</h1><p>Заказ сохраняется в памяти сервиса. Остатки на складе не меняются.</p>
+<form class="card"><label>Товар<select id="item" required></select></label><label>Количество<input type="number" min="1" max="2147483647" value="1" required id="quantity"></label><label>Протокол<select id="method"><option>REST</option><option>gRPC</option></select></label><button class="primary">Создать заказ</button></form>
+<div class="card" id="result" hidden role="status"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), fmt=(x,n=3)=>x.toLocaleString('ru-RU',{maximumFractionDigits:n}), hues=['var(--purple)','var(--green)'];
+const wave=$('waves');
+for(let j=0;j<2;j++){
+ const color=j?'#3effda':'#9465ff';
+ wave.innerHTML+='<defs><linearGradient id="g'+j+'"><stop stop-color="'+color+'" stop-opacity="0"/><stop offset=".36" stop-color="'+color+'"/><stop offset="1" stop-color="'+color+'"/></linearGradient></defs>';
+ for(let k=0;k<40;k++){
+  const t=k/39, y=j?1:-1;
+  wave.innerHTML+='<path d="M0 '+(110+50*y)+' C180 '+(110+(-75+t*110)*y)+' 205 '+(110+(220-t*105)*y)+' 393 '+(110+(25-t*65)*y)+' S600 '+(110+(-170+t*196)*y)+' 760 '+(110+(100-t*100)*y)+'" stroke="url(#g'+j+')" stroke-opacity="'+(.21+.65*Math.pow(t,6))+'" stroke-width="1.2" fill="none"/>';
+ }
+}
+const fields=[
+ ['avgMs','Среднее время','мс','Среднее время одного запроса','M12 6v6l4 2 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'],
+ ['p95Ms','Задержка p95','мс','95% запросов уложились в это время','M2 12h5l3-9 4 18 3-9h5'],
+ ['payloadBytes','Размер ответа','Б','Только тело ответа, без заголовков','M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10']];
+for(const [key,title,unit,desc,path] of fields){
+ $('metrics').innerHTML+='<div class="card"><div class="label"><span class="icon"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"><path d="'+path+'"/></svg></span>'+title+'</div>'+['REST','gRPC'].map((name,i)=>'<div class="barlabel"><span><i class="dot" style="color:'+hues[i]+'"></i>'+name+'</span><b id="'+key+i+'">—</b></div><div class="track"><div class="fill" id="bar'+key+i+'" style="background:'+hues[i]+'"></div></div>').join('')+'<small>'+desc+'</small></div>';
+}
+let runs=[];
+try{runs=JSON.parse(localStorage.protocolRuns||'[]')}catch{}
+function stats(r){
+ const a=r.rest.avgMs,b=r.grpc.avgMs;
+ return [a>b?'gRPC':a<b?'REST':'Поровну',fmt(Math.max(a,b)/Math.min(a,b),2)+'×'];
+}
+function render(){
+ $('export').disabled=!runs.length;
+ $('historyRows').replaceChildren();
+ for(const r of runs){
+  const tr=$('historyRows').insertRow(),[name,factor]=stats(r);
+  for(const value of [new Date(r.time).toLocaleString('ru-RU'),fmt(r.rest.requests),fmt(r.rest.avgMs)+' мс',fmt(r.grpc.avgMs)+' мс'])tr.insertCell().textContent=value;
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=name+' '+factor;tr.insertCell().append(tag);
+ }
+ if(!runs.length)return;
+ const r=runs[0],[name,factor]=stats(r);
+ $('summary').textContent='ПОСЛЕДНИЙ ЗАМЕР  ·  '+new Date(r.time).toLocaleTimeString('ru-RU');
+ $('ratio').textContent=factor;
+ $('winner').innerHTML=name==='Поровну'?'Одинаковое среднее время':'<b>'+name+'</b> быстрее по среднему времени ответа';
+ for(const [key,,unit] of fields){
+  const values=[r.rest[key],r.grpc[key]];
+  values.forEach((v,i)=>{
+   $(key+i).textContent=fmt(v)+' '+unit;
+   $('bar'+key+i).style.width=v/Math.max(...values)*100+'%';
+  });
+ }
+}
+function online(ok){
+ $('status').classList.toggle('online',ok);
+ $('status').textContent=ok?'Склад доступен':'Ошибка запроса';
+}
+async function api(url,options){
+ const response=await fetch(url,{cache:'no-store',...options});
+ if(!response.ok)throw Error('HTTP '+response.status);
+ online(true);return response.json();
+}
+function error(e){
+ online(false);$('notice').hidden=false;$('notice').textContent='Запрос не выполнен ('+e.message+'). Проверьте подключение к сервисам и повторите попытку.';
+}
+async function run(){
+ const button=$('run'),n=$('count').value,r={};
+ button.disabled=$('count').disabled=true;$('notice').hidden=true;
+ try{
+  for(const proto of ['rest','grpc']){
+   button.lastElementChild.textContent=proto==='rest'?'1/2 · REST…':'2/2 · gRPC…';
+   if(!runs.length)$('winner').textContent='Выполняется тест '+(proto==='rest'?'REST':'gRPC');
+   r[proto]=await api('/benchmark?protocol='+proto+'&requests='+n);
+  }
+  r.time=Date.now();runs.unshift(r);runs.length=Math.min(30,runs.length);
+  try{localStorage.protocolRuns=JSON.stringify(runs)}catch{}
+  render();
+ }catch(e){error(e);if(!runs.length)$('winner').textContent='Нет результатов'}
+ finally{button.disabled=$('count').disabled=false;button.lastElementChild.textContent='Запустить тест'}
+}
+$('run').onclick=run;
+$('export').onclick=()=>{
+ const rows=[['date','requests','REST_avg_ms','gRPC_avg_ms','REST_p95_ms','gRPC_p95_ms','REST_bytes','gRPC_bytes'],...runs.map(r=>[new Date(r.time).toISOString(),r.rest.requests,...fields.flatMap(([k])=>[r.rest[k],r.grpc[k]])])];
+ const a=document.createElement('a');a.download='protocol-lab.csv';a.href=URL.createObjectURL(new Blob([rows.map(row=>row.join(',')).join('\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+async function catalog(){
+ $('notice').hidden=true;$('refresh').disabled=$('transport').disabled=true;
+ try{
+  const products=await api('/catalog?protocol='+$('transport').value.toLowerCase());
+  const prev=$('item').value;$('item').replaceChildren();$('products').replaceChildren();
+  for(const p of products){
+   $('item').add(new Option(p.name+' · '+p.quantity+' шт.',p.id));
+   const div=document.createElement('div');div.className='card';div.innerHTML='<span class="tag"></span><h2></h2><p></p>';
+   div.children[0].textContent=p.id;div.children[1].textContent=p.name;div.children[2].textContent=p.quantity?'В наличии · '+p.quantity+' шт.':'Нет в наличии';$('products').append(div);
+  }
+  if(products.some(p=>p.id===prev))$('item').value=prev;
+ }catch(e){error(e)}finally{$('refresh').disabled=$('transport').disabled=false}
+}
+$('refresh').onclick=$('transport').onchange=catalog;
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();$('notice').hidden=$('result').hidden=true;const btn=e.submitter;btn.disabled=true;
+ try{
+  const proto=$('method').value;
+  const o=await api('/orders?protocol='+proto.toLowerCase(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({productId:$('item').value,quantity:+$('quantity').value})});
+  $('result').hidden=false;$('result').textContent=(o.status==='CONFIRMED'?'Заказ подтверждён':'Заказ отклонён, недостаточно товара')+' · '+proto+' · '+o.productId+' × '+o.quantity+' · ID '+o.id;
+ }catch(e){error(e)}finally{btn.disabled=false}
+};
+const tabs=document.querySelectorAll('nav button');
+tabs.forEach((tab,i)=>tab.onclick=()=>{
+ tabs.forEach(b=>b.classList.toggle('active',b===tab));
+ document.querySelectorAll('section').forEach((el,j)=>el.hidden=i!==j);
+ if(i)catalog();
+});
+render();
+if(!runs.length)run();else api('/catalog?protocol=rest').catch(error);
+</script>
+</html>

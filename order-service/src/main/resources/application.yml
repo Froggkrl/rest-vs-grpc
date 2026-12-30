@@ -1,0 +1,5 @@
+server:
+  port: 8080
+inventory:
+  rest-url: ${INVENTORY_REST_URL:http://localhost:8081}
+  grpc-address: ${INVENTORY_GRPC_ADDRESS:localhost:9090}

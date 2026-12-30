@@ -1,0 +1,56 @@
+### Товары склада
+GET http://localhost:8081/products
+
+### Остаток
+GET http://localhost:8081/stock/p1?quantity=1
+
+### Неверное количество
+GET http://localhost:8081/stock/p1?quantity=0
+
+### Каталог (rest)
+GET http://localhost:8080/catalog?protocol=rest
+
+### Заказ (rest)
+POST http://localhost:8080/orders?protocol=rest
+Content-Type: application/json
+
+{"productId":"p1","quantity":1}
+
+### Недостаточно товара (rest)
+POST http://localhost:8080/orders?protocol=rest
+Content-Type: application/json
+
+{"productId":"p3","quantity":1}
+
+### Товар не найден (rest)
+POST http://localhost:8080/orders?protocol=rest
+Content-Type: application/json
+
+{"productId":"unknown","quantity":1}
+
+### Замер (rest)
+GET http://localhost:8080/benchmark?protocol=rest&requests=1000
+
+### Каталог (grpc)
+GET http://localhost:8080/catalog?protocol=grpc
+
+### Заказ (grpc)
+POST http://localhost:8080/orders?protocol=grpc
+Content-Type: application/json
+
+{"productId":"p1","quantity":1}
+
+### Недостаточно товара (grpc)
+POST http://localhost:8080/orders?protocol=grpc
+Content-Type: application/json
+
+{"productId":"p3","quantity":1}
+
+### Товар не найден (grpc)
+POST http://localhost:8080/orders?protocol=grpc
+Content-Type: application/json
+
+{"productId":"unknown","quantity":1}
+
+### Замер (grpc)
+GET http://localhost:8080/benchmark?protocol=grpc&requests=1000

@@ -1,0 +1,15 @@
+syntax = "proto3";
+package catalog.v1;
+option java_multiple_files = true;
+option java_package = "com.example.proto.catalog";
+
+// Server streaming: товары приходят по одному
+service CatalogService {
+  rpc ListProducts(ListProductsRequest) returns (stream ProductMessage);
+}
+message ListProductsRequest {}
+message ProductMessage {
+  string id = 1;
+  string name = 2;
+  int32 quantity = 3;
+}
